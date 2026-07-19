@@ -95,10 +95,22 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   max-width: 1240px; margin: 1.2rem auto; padding: 0 1.2rem;
   display: flex; flex-direction: column; gap: 1.2rem;
 }
+/* Top area: settings then overblik as stacked full-width bands (no tall strip). */
 .top-row {
-  display: grid; gap: 1.2rem;
-  grid-template-columns: 320px 1fr;
+  display: flex; flex-direction: column; gap: 1.2rem;
 }
+/* Settings panel flows its fields into balanced columns (newspaper-style) so it
+   packs tightly instead of being one tall single-file strip. */
+.controls {
+  columns: 3 280px;
+  column-gap: 1.6rem;
+}
+.controls > * { break-inside: avoid; }         /* keep each field/fieldset intact */
+.controls > h2,
+.controls > .disclaimer { column-span: all; }   /* title + disclaimer span full width */
+.controls > h2 { margin-bottom: .3rem; }
+/* fields already carry margin-bottom for vertical rhythm inside a column */
+
 .bottom-row {
   display: grid; gap: 1.2rem;
   grid-template-columns: minmax(0, 1fr) 480px;
@@ -216,7 +228,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .section-sub { font-size: .78rem; color: var(--ink-soft); margin: .25rem 0 .7rem; }
 
 /* ---------- per-ferieår breakdown ---------- */
-.aar-breakdown { display: flex; flex-direction: column; gap: .7rem; margin-bottom: .9rem; }
+.aar-breakdown {
+  display: grid; gap: .7rem; margin-bottom: .9rem;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+}
 .aar-row {
   background: var(--panel-2); border: 1px solid var(--line);
   border-radius: var(--radius-sm); padding: .6rem .75rem;
