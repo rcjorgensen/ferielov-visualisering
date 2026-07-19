@@ -113,12 +113,6 @@
       <div id="ferieaarBreakdown" class="aar-breakdown"></div>
 
       <div id="warnings" class="warnings"></div>
-
-      <h3 class="chart-title">Optjent vs. planlagt ferie over tid</h3>
-      <p class="chart-sub">Hvert ferieårs saldo (optjent − afholdt) vises som sin egen farve og tekstur, stablet oven på hinanden. Ferie trækkes fra det <em>ældste</em> ferieår først (FIFO), så det nederste bånd tømmes før de nyere. Falder et bånd under nul-linjen, er der tale om forskudsferie for det pågældende ferieår.</p>
-      <p class="chart-hint">Peg på grafen for at se de præcise tal for en given dag.</p>
-      <div id="chart" class="chart-wrap" role="img" aria-label="Graf over optjent og afholdt ferie"></div>
-      <div id="chartLegend" class="chart-legend"></div>
     </section>
 
     <!-- Calendar -->
@@ -131,6 +125,19 @@
       <div id="calendar" class="calendar"></div>
     </section>
   </main>
+
+  <!-- Chart docked as a full-width band pinned to the viewport bottom, so it
+       stays visible while you scroll and click through the calendar above. -->
+  <aside class="chart-dock" aria-label="Graf over ferie">
+    <div class="chart-dock-inner">
+      <div class="chart-dock-head">
+        <h3 class="chart-title">Optjent vs. planlagt ferie over tid</h3>
+        <p class="chart-hint">Peg på grafen for at se de præcise tal for en given dag.</p>
+      </div>
+      <div id="chart" class="chart-wrap" role="img" aria-label="Graf over optjent og afholdt ferie"></div>
+      <div id="chartLegend" class="chart-legend"></div>
+    </div>
+  </aside>
 
   <footer class="site-footer">
     <p>Bygget fra bunden — ren HTML/CSS/JS, ingen afhængigheder. Kilder: ferieloven (LBK), Beskæftigelsesministeriet.</p>

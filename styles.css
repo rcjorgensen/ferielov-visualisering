@@ -357,3 +357,33 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 /* touch: allow vertical scroll, we handle taps ourselves */
 .calendar { touch-action: pan-y; }
+
+/* ---------- Option B: docked chart band ---------- */
+/* Pinned to the bottom of the viewport; the calendar scrolls underneath it. */
+.chart-dock {
+  position: sticky; bottom: 0; z-index: 10;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -6px 24px rgba(20, 30, 60, .12);
+}
+.chart-dock-inner {
+  max-width: 1240px; margin: 0 auto; padding: .55rem 1.2rem .75rem;
+}
+.chart-dock-head {
+  display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap;
+  margin-bottom: .3rem;
+}
+.chart-dock-head .chart-title { font-size: .9rem; margin: 0; }
+.chart-dock-head .chart-hint { margin: 0; }
+/* keep the chart short enough to sit in a band; 720px → ~256px tall (900×320 vb) */
+.chart-dock .chart-wrap { max-width: 720px; margin: 0 auto; }
+.chart-dock .chart-wrap svg { min-width: 0; }
+.chart-dock .chart-legend { justify-content: center; margin-top: .35rem; }
+/* a little breathing room so the last calendar rows can clear the dock */
+body { padding-bottom: .5rem; }
+
+@media (max-width: 900px) {
+  .chart-dock .chart-wrap { max-width: 100%; }
+  .chart-dock-inner { padding: .5rem .9rem .65rem; }
+}
