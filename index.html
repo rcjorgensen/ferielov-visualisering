@@ -23,6 +23,7 @@
   </header>
 
   <main class="layout">
+    <div class="top-row">
     <!-- Controls -->
     <section class="panel controls" aria-label="Indstillinger">
       <h2>Indstillinger</h2>
@@ -113,14 +114,10 @@
       <div id="ferieaarBreakdown" class="aar-breakdown"></div>
 
       <div id="warnings" class="warnings"></div>
-
-      <h3 class="chart-title">Optjent vs. planlagt ferie over tid</h3>
-      <p class="chart-sub">Hvert ferieårs saldo (optjent − afholdt) vises som sin egen farve og tekstur, stablet oven på hinanden. Ferie trækkes fra det <em>ældste</em> ferieår først (FIFO), så det nederste bånd tømmes før de nyere. Falder et bånd under nul-linjen, er der tale om forskudsferie for det pågældende ferieår.</p>
-      <p class="chart-hint">Peg på grafen for at se de præcise tal for en given dag.</p>
-      <div id="chart" class="chart-wrap" role="img" aria-label="Graf over optjent og afholdt ferie"></div>
-      <div id="chartLegend" class="chart-legend"></div>
     </section>
+    </div><!-- /top-row -->
 
+    <div class="bottom-row">
     <!-- Calendar -->
     <section class="panel calendar-panel" aria-label="Kalender">
       <div class="calendar-head">
@@ -130,6 +127,16 @@
       </div>
       <div id="calendar" class="calendar"></div>
     </section>
+
+    <!-- Chart (sticky sidebar — stays in view while the calendar scrolls) -->
+    <section class="panel chart-panel" aria-label="Graf over ferie">
+      <h3 class="chart-title">Optjent vs. planlagt ferie over tid</h3>
+      <p class="chart-sub">Hvert ferieårs saldo (optjent − afholdt) vises som sin egen farve og tekstur, stablet oven på hinanden. Ferie trækkes fra det <em>ældste</em> ferieår først (FIFO), så det nederste bånd tømmes før de nyere. Falder et bånd under nul-linjen, er der tale om forskudsferie for det pågældende ferieår.</p>
+      <p class="chart-hint">Peg på grafen for at se de præcise tal for en given dag.</p>
+      <div id="chart" class="chart-wrap" role="img" aria-label="Graf over optjent og afholdt ferie"></div>
+      <div id="chartLegend" class="chart-legend"></div>
+    </section>
+    </div><!-- /bottom-row -->
   </main>
 
   <footer class="site-footer">

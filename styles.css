@@ -93,20 +93,34 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 /* ---------- layout ---------- */
 .layout {
   max-width: 1240px; margin: 1.2rem auto; padding: 0 1.2rem;
+  display: flex; flex-direction: column; gap: 1.2rem;
+}
+.top-row {
   display: grid; gap: 1.2rem;
   grid-template-columns: 320px 1fr;
-  grid-template-areas:
-    "controls summary"
-    "calendar calendar";
 }
-.controls { grid-area: controls; }
-.summary  { grid-area: summary; }
-.calendar-panel { grid-area: calendar; }
+.bottom-row {
+  display: grid; gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr) 480px;
+  align-items: start; /* let the chart panel keep its own height so sticky works */
+}
+
+/* Chart stays pinned in view while the calendar scrolls past it. */
+.chart-panel {
+  position: sticky;
+  top: 4.75rem; /* clear the sticky top bar */
+  max-height: calc(100vh - 5.75rem);
+  overflow-y: auto;
+}
+.chart-panel .chart-wrap svg { min-width: 0; } /* scale down to the sidebar width */
 
 @media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-    grid-template-areas: "controls" "summary" "calendar";
+  .top-row, .bottom-row { grid-template-columns: 1fr; }
+  /* Single column: pin the chart to the top so calendar edits stay visible. */
+  .chart-panel {
+    order: -1;
+    top: 4.5rem;
+    max-height: 58vh;
   }
 }
 
