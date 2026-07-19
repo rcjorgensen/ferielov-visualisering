@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ferieberegner · Ferieloven</title>
+  <meta name="description" content="Visualisér og planlæg din ferie efter den danske ferielov (samtidighedsferie). Alt kører i browseren – ingen data forlader din maskine.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏖️</text></svg>">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">🏖️</span>
+        <div>
+          <h1>Ferieberegner</h1>
+          <p class="tagline">Planlæg din ferie mod hvad du har optjent — efter ferieloven</p>
+        </div>
+      </div>
+      <button id="themeToggle" class="ghost-btn" type="button" title="Skift lyst/mørkt tema" aria-label="Skift tema">🌓</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Controls -->
+    <section class="panel controls" aria-label="Indstillinger">
+      <h2>Indstillinger</h2>
+
+      <label class="field">
+        <span>Fra ferieår</span>
+        <select id="startYear"></select>
+      </label>
+
+      <label class="field">
+        <span>Til ferieår</span>
+        <select id="endYear"></select>
+        <small id="rangeHint" class="hint"></small>
+      </label>
+
+      <fieldset class="field emp-start">
+        <legend>Ansættelse / startpunkt</legend>
+
+        <div class="radio-row">
+          <label class="radio"><input type="radio" name="startMode" value="new" id="startModeNew" checked>
+            <span>Ny ansættelse <em>(saldo starter på 0)</em></span></label>
+          <label class="radio"><input type="radio" name="startMode" value="existing" id="startModeExisting">
+            <span>Eksisterende <em>(indtast optjent saldo)</em></span></label>
+        </div>
+
+        <label class="sub-field">
+          <span id="startDateLabel">Ansættelsesstart</span>
+          <input type="date" id="employmentStart">
+        </label>
+
+        <div id="startBalanceBox" class="start-balance" hidden></div>
+
+        <small class="hint" id="startHint">Du optjener først ferie fra denne dato. Måneder før datoen skjules. Lad stå tom = hele ferieåret.</small>
+      </fieldset>
+
+      <label class="field">
+        <span>Månedsløn før skat (kr.) <em>valgfri</em></span>
+        <input type="number" id="monthlySalary" min="0" step="500" placeholder="fx 40000" inputmode="numeric">
+        <small class="hint">Brutto månedsløn (før A-skat og AM-bidrag). Bruges som estimat af din
+        ferieberettigede løn. Bemærk: den lovbestemte beregning ser bort fra bl.a. arbejdsgivers
+        pensionsandel, og de viste beløb er brutto (før skat).</small>
+      </label>
+
+      <label class="field">
+        <span>Ferieordning</span>
+        <select id="payScheme">
+          <option value="loen">Ferie med løn + 1% ferietillæg</option>
+          <option value="godt">Feriegodtgørelse (12,5%)</option>
+        </select>
+        <small class="hint">Vælg den ordning du er omfattet af — så vises kun den relevante udbetaling.</small>
+      </label>
+
+      <label class="field">
+        <span>Ved negativ saldo</span>
+        <select id="forskudMode">
+          <option value="forskud">Tillad forskudsferie (træk fra fremtidig optjening)</option>
+          <option value="paycheck">Ingen forskud — ekstra dage er ubetalte (trækkes i løn)</option>
+        </select>
+        <small class="hint">Nogle arbejdsgivere tillader forskudsferie (at afholde endnu ikke
+        optjent ferie); andre kun ubetalt frihed. Gælder hele planen.</small>
+      </label>
+
+      <fieldset class="field custom-days">
+        <legend>Fridage i praksis <em>(ikke lovbestemte)</em></legend>
+        <div id="customDaysList" class="checks"></div>
+        <small class="hint">Markerede dage tælles ikke som feriedage. Fjern markeringen, hvis din arbejdsplads ikke holder fri.</small>
+      </fieldset>
+
+      <div class="btn-row">
+        <button id="clearPlan" class="danger-btn" type="button">Ryd ferieplan</button>
+      </div>
+
+      <div class="disclaimer">
+        <strong>Bemærk:</strong> Værktøjet er en vejledende simulation af samtidighedsferie
+        (ferieloven fra 1. sept. 2020). Det erstatter ikke rådgivning. Ingen data sendes nogen
+        steder — alt gemmes kun i din browser.
+      </div>
+    </section>
+
+    <!-- Summary + chart -->
+    <section class="panel summary" aria-label="Overblik">
+      <h2>Overblik</h2>
+      <div id="stats" class="stat-grid"></div>
+      <p id="moneyNote" class="money-note"></p>
+
+      <h3 class="section-title">Pr. ferieår</h3>
+      <p class="section-sub">Hvert ferieår optjenes 1. sep – 31. aug og kan <em>afholdes</em> helt til 31. dec året efter. Perioderne overlapper, så du ofte har to ferieår i spil på én gang.</p>
+      <div id="ferieaarBreakdown" class="aar-breakdown"></div>
+
+      <div id="warnings" class="warnings"></div>
+
+      <h3 class="chart-title">Optjent vs. planlagt ferie over tid</h3>
+      <p class="chart-sub">Hvert ferieårs saldo (optjent − afholdt) vises som sin egen farve og tekstur, stablet oven på hinanden. Ferie trækkes fra det <em>ældste</em> ferieår først (FIFO), så det nederste bånd tømmes før de nyere. Falder et bånd under nul-linjen, er der tale om forskudsferie for det pågældende ferieår.</p>
+      <p class="chart-hint">Peg på grafen for at se de præcise tal for en given dag.</p>
+      <div id="chart" class="chart-wrap" role="img" aria-label="Graf over optjent og afholdt ferie"></div>
+      <div id="chartLegend" class="chart-legend"></div>
+    </section>
+
+    <!-- Calendar -->
+    <section class="panel calendar-panel" aria-label="Kalender">
+      <div class="calendar-head">
+        <h2>Kalender — klik på hverdage for at planlægge ferie</h2>
+        <p class="cal-help">Weekender og helligdage tælles ikke som feriedage. Fridage i praksis (fx 24. og 31. dec) er stiplede og kan slås til/fra under indstillinger. Træk med musen for at male flere dage. Farven på hver måned viser hvilket ferieår den <em>optjenes</em> i.</p>
+        <div id="calLegend" class="cal-legend"></div>
+      </div>
+      <div id="calendar" class="calendar"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Bygget fra bunden — ren HTML/CSS/JS, ingen afhængigheder. Kilder: ferieloven (LBK), Beskæftigelsesministeriet.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
