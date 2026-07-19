@@ -116,6 +116,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 1.1rem 1.2rem 1.3rem;
+  /* Grid items default to min-width:auto, which lets the chart's min-width SVG
+     force the whole layout wider than the viewport on mobile. Allow shrinking;
+     the chart has its own overflow-x:auto to scroll internally instead. */
+  min-width: 0;
 }
 .panel > h2 { font-size: 1.02rem; margin-bottom: .9rem; }
 
@@ -173,6 +177,48 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
   background: var(--panel-2); border: 1px solid var(--line);
   border-radius: var(--radius-sm); padding: .7rem .8rem;
 }
+
+/* ---------- advanced settings (progressive disclosure) ---------- */
+.advanced {
+  border: 1px solid var(--line); border-radius: var(--radius-sm);
+  margin: 0 0 1rem; background: var(--panel-2);
+}
+.advanced > summary {
+  cursor: pointer; list-style: none; user-select: none;
+  padding: .6rem .75rem; font-size: .85rem; font-weight: 600;
+  display: flex; align-items: center; gap: .5rem;
+}
+.advanced > summary::-webkit-details-marker { display: none; }
+.advanced > summary::before {
+  content: "▸"; color: var(--ink-soft); font-size: .8rem;
+  transition: transform .15s ease;
+}
+.advanced[open] > summary::before { transform: rotate(90deg); }
+.advanced > summary:hover { color: var(--brand); }
+.advanced > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: var(--radius-sm); }
+.advanced .adv-hint { font-weight: 400; color: var(--ink-soft); font-size: .74rem; margin-left: auto; }
+/* inner fields get their own padding once expanded */
+.advanced[open] { padding: 0 .75rem .2rem; }
+.advanced[open] > summary { padding-left: 0; padding-right: 0; }
+.advanced .field:last-child, .advanced .custom-days { margin-bottom: .8rem; }
+
+/* ---------- first-run "get started" banner ---------- */
+.get-started {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--brand) 8%, var(--panel-2));
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--line));
+  border-radius: var(--radius-sm); padding: .7rem .85rem; margin-bottom: .9rem;
+}
+.get-started[hidden] { display: none; }
+.get-started .gs-icon { font-size: 1.15rem; }
+.get-started p { margin: 0; font-size: .82rem; flex: 1 1 220px; }
+.gs-btn {
+  font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--brand); background: var(--brand); color: #fff;
+  border-radius: var(--radius-sm); padding: .45rem .7rem; white-space: nowrap;
+}
+.gs-btn:hover { background: var(--brand-ink); border-color: var(--brand-ink); }
+.gs-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* ---------- summary stats ---------- */
 .stat-grid {
@@ -293,10 +339,30 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 .cal-legend-item { display: inline-flex; align-items: center; gap: .35rem; }
 .cal-legend-item .aar-dot { width: 10px; height: 10px; }
 
+/* quick-nav: sticky year jump-links above the (long) calendar */
+.cal-nav {
+  position: sticky; top: 56px; z-index: 10;
+  display: flex; flex-wrap: wrap; gap: .35rem;
+  padding: .5rem 0; margin-bottom: .3rem;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+.cal-nav:empty { display: none; }
+.cal-nav button {
+  font: inherit; font-size: .76rem; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel-2); color: var(--ink);
+  border-radius: 999px; padding: .28rem .7rem;
+}
+.cal-nav button:hover { border-color: var(--brand); color: var(--brand); }
+.cal-nav button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+.cal-nav button.today-btn { border-color: var(--brand); color: var(--brand); }
+
 .calendar {
   display: grid; gap: 1rem;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  scroll-margin-top: 96px;
 }
+.month { scroll-margin-top: 100px; }
 .month {
   border: 1px solid var(--line); border-left: 4px solid var(--aar, var(--line));
   border-radius: var(--radius-sm);
@@ -357,3 +423,10 @@ h1, h2, h3 { line-height: 1.2; margin: 0; }
 
 /* touch: allow vertical scroll, we handle taps ourselves */
 .calendar { touch-action: pan-y; }
+
+/* narrow screens: one month per row so day cells stay large (≥44px) and
+   easy to tap, instead of cramming multiple months into a scrolled row */
+@media (max-width: 560px) {
+  .calendar { grid-template-columns: 1fr; }
+  .day { font-size: .9rem; min-height: 40px; }
+}

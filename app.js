@@ -378,6 +378,9 @@ const el = {
   forskudMode: document.getElementById('forskudMode'),
   customDaysList: document.getElementById('customDaysList'),
   clearPlan: document.getElementById('clearPlan'),
+  getStarted: document.getElementById('getStarted'),
+  goToCalendar: document.getElementById('goToCalendar'),
+  calNav: document.getElementById('calNav'),
   stats: document.getElementById('stats'),
   moneyNote: document.getElementById('moneyNote'),
   breakdown: document.getElementById('ferieaarBreakdown'),
@@ -538,6 +541,8 @@ function renderStats() {
       : statTile(fmtKr(annual * 0.01), 'Ferietillæg (1% / år, brutto)');
   }
   el.stats.innerHTML = tiles;
+
+  if (el.getStarted) el.getStarted.hidden = planned > 0;
 
   el.moneyNote.innerHTML = salary > 0
     ? (godt
@@ -939,6 +944,27 @@ function renderCalLegend() {
   ).join('');
 }
 
+// Sticky quick-nav so the (up to ~28-month) calendar isn't one long blind
+// scroll: a chip per calendar year jumps to that year's first visible month,
+// plus an "I dag" chip when today falls inside the view.
+function renderCalNav() {
+  if (!el.calNav) return;
+  const months = monthsInView();
+  const firstMonthOfYear = new Map();     // calendar year -> {y, m} of its first visible month
+  for (const { y, m } of months) if (!firstMonthOfYear.has(y)) firstMonthOfYear.set(y, { y, m });
+
+  const now = new Date();
+  const todayInView = months.some(({ y, m }) => y === now.getFullYear() && m === now.getMonth());
+
+  let html = [...firstMonthOfYear.values()]
+    .map(({ y, m }) => `<button type="button" data-target="m-${y}-${m}">${y}</button>`)
+    .join('');
+  if (todayInView) {
+    html += `<button type="button" class="today-btn" data-target="m-${now.getFullYear()}-${now.getMonth()}">I dag</button>`;
+  }
+  el.calNav.innerHTML = html;
+}
+
 function renderCalendar() {
   const todayKey = keyFromDate(new Date());
   const frag = document.createDocumentFragment();
@@ -954,6 +980,7 @@ function renderCalendar() {
 
     const card = document.createElement('div');
     card.className = 'month' + (inMain && !isTail ? ' main-period' : '') + (isTail ? ' tail' : '');
+    card.id = `m-${y}-${m}`;
     card.style.setProperty('--aar', col || 'var(--line)');
 
     const name = document.createElement('div');
@@ -1006,6 +1033,7 @@ function renderCalendar() {
         cell.tabIndex = 0;
         cell.setAttribute('role', 'button');
         cell.setAttribute('aria-pressed', state.selected.has(key) ? 'true' : 'false');
+        cell.setAttribute('aria-label', `${d}. ${MONTHS_DA[m]} ${y}, hverdag — vælg som feriedag`);
         if (state.selected.has(key)) cell.classList.add('selected');
       }
       if (key === todayKey) cell.classList.add('today');
@@ -1079,11 +1107,46 @@ function onPointerUp() {
   painting = false; paintMode = null; downKey = null;
   el.calendar.classList.remove('painting');
 }
+const ARROW_STEP = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+
+// Focusable (workday) cell for a given date, or null if it's not in the grid.
+function workdayCellForDate(dt) {
+  const cell = el.calendar.querySelector(`[data-key="${CSS.escape(keyFromDate(dt))}"]`);
+  return (cell && cell.classList.contains('workday')) ? cell : null;
+}
+
+// From a starting date, jump by `step` days then keep stepping in that
+// direction until we land on a focusable workday (skipping weekends/holidays),
+// bounded to the visible range so we never loop forever.
+function moveFocusByDays(fromDt, step) {
+  const dir = step > 0 ? 1 : -1;
+  const min = viewStart(), max = viewEnd();
+  let dt = addDays(fromDt, step);
+  for (let guard = 0; guard < 40; guard++) {
+    if (dt < min || dt > max) return;
+    const cell = workdayCellForDate(dt);
+    if (cell) { cell.focus(); return; }
+    dt = addDays(dt, dir);
+  }
+}
+
 function onKeyDown(e) {
   const cell = e.target.closest('.day.workday');
   if (!cell) return;
   if (e.key === ' ' || e.key === 'Enter') {
     e.preventDefault(); toggleKey(cell.dataset.key, null); refreshDerived();
+    return;
+  }
+  if (e.key in ARROW_STEP) {
+    e.preventDefault();
+    const [y, m, d] = cell.dataset.key.split('-').map(Number);
+    moveFocusByDays(new Date(y, m, d), ARROW_STEP[e.key]);
+    return;
+  }
+  if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault();
+    const days = cell.closest('.month').querySelectorAll('.day.workday');
+    if (days.length) days[e.key === 'Home' ? 0 : days.length - 1].focus();
   }
 }
 
@@ -1108,6 +1171,7 @@ function renderAll() {
   renderYearOptions();
   renderStartConfig();
   renderCalLegend();
+  renderCalNav();
   renderCustomDays();
   el.monthlySalary.value = state.monthlySalary;
   el.payScheme.value = state.payScheme;
@@ -1188,6 +1252,19 @@ function init() {
       renderCalendar(); refreshDerived();
     }
   });
+
+  if (el.goToCalendar) {
+    el.goToCalendar.addEventListener('click', () => {
+      el.calendar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+  if (el.calNav) {
+    el.calNav.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-target]');
+      if (!btn) return;
+      document.getElementById(btn.dataset.target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
 
   el.calendar.addEventListener('pointerdown', onPointerDown);
   el.calendar.addEventListener('pointerover', onPointerOver);

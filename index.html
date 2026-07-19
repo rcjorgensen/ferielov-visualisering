@@ -58,38 +58,42 @@
         <small class="hint" id="startHint">Du optjener først ferie fra denne dato. Måneder før datoen skjules. Lad stå tom = hele ferieåret.</small>
       </fieldset>
 
-      <label class="field">
-        <span>Månedsløn før skat (kr.) <em>valgfri</em></span>
-        <input type="number" id="monthlySalary" min="0" step="500" placeholder="fx 40000" inputmode="numeric">
-        <small class="hint">Brutto månedsløn (før A-skat og AM-bidrag). Bruges som estimat af din
-        ferieberettigede løn. Bemærk: den lovbestemte beregning ser bort fra bl.a. arbejdsgivers
-        pensionsandel, og de viste beløb er brutto (før skat).</small>
-      </label>
+      <details class="advanced">
+        <summary>Flere indstillinger <span class="adv-hint">løn, ferieordning, fridage</span></summary>
 
-      <label class="field">
-        <span>Ferieordning</span>
-        <select id="payScheme">
-          <option value="loen">Ferie med løn + 1% ferietillæg</option>
-          <option value="godt">Feriegodtgørelse (12,5%)</option>
-        </select>
-        <small class="hint">Vælg den ordning du er omfattet af — så vises kun den relevante udbetaling.</small>
-      </label>
+        <label class="field">
+          <span>Månedsløn før skat (kr.) <em>valgfri</em></span>
+          <input type="number" id="monthlySalary" min="0" step="500" placeholder="fx 40000" inputmode="numeric">
+          <small class="hint">Brutto månedsløn (før A-skat og AM-bidrag). Bruges som estimat af din
+          ferieberettigede løn. Bemærk: den lovbestemte beregning ser bort fra bl.a. arbejdsgivers
+          pensionsandel, og de viste beløb er brutto (før skat).</small>
+        </label>
 
-      <label class="field">
-        <span>Ved negativ saldo</span>
-        <select id="forskudMode">
-          <option value="forskud">Tillad forskudsferie (træk fra fremtidig optjening)</option>
-          <option value="paycheck">Ingen forskud — ekstra dage er ubetalte (trækkes i løn)</option>
-        </select>
-        <small class="hint">Nogle arbejdsgivere tillader forskudsferie (at afholde endnu ikke
-        optjent ferie); andre kun ubetalt frihed. Gælder hele planen.</small>
-      </label>
+        <label class="field">
+          <span>Ferieordning</span>
+          <select id="payScheme">
+            <option value="loen">Ferie med løn + 1% ferietillæg</option>
+            <option value="godt">Feriegodtgørelse (12,5%)</option>
+          </select>
+          <small class="hint">Vælg den ordning du er omfattet af — så vises kun den relevante udbetaling.</small>
+        </label>
 
-      <fieldset class="field custom-days">
-        <legend>Fridage i praksis <em>(ikke lovbestemte)</em></legend>
-        <div id="customDaysList" class="checks"></div>
-        <small class="hint">Markerede dage tælles ikke som feriedage. Fjern markeringen, hvis din arbejdsplads ikke holder fri.</small>
-      </fieldset>
+        <label class="field">
+          <span>Ved negativ saldo</span>
+          <select id="forskudMode">
+            <option value="forskud">Tillad forskudsferie (træk fra fremtidig optjening)</option>
+            <option value="paycheck">Ingen forskud — ekstra dage er ubetalte (trækkes i løn)</option>
+          </select>
+          <small class="hint">Nogle arbejdsgivere tillader forskudsferie (at afholde endnu ikke
+          optjent ferie); andre kun ubetalt frihed. Gælder hele planen.</small>
+        </label>
+
+        <fieldset class="field custom-days">
+          <legend>Fridage i praksis <em>(ikke lovbestemte)</em></legend>
+          <div id="customDaysList" class="checks"></div>
+          <small class="hint">Markerede dage tælles ikke som feriedage. Fjern markeringen, hvis din arbejdsplads ikke holder fri.</small>
+        </fieldset>
+      </details>
 
       <div class="btn-row">
         <button id="clearPlan" class="danger-btn" type="button">Ryd ferieplan</button>
@@ -105,6 +109,11 @@
     <!-- Summary + chart -->
     <section class="panel summary" aria-label="Overblik">
       <h2>Overblik</h2>
+      <div id="getStarted" class="get-started" hidden>
+        <span class="gs-icon" aria-hidden="true">👉</span>
+        <p>Klik på hverdage i kalenderen for at planlægge ferie — så udfyldes tallene og grafen herunder.</p>
+        <button id="goToCalendar" class="gs-btn" type="button">Gå til kalenderen ↓</button>
+      </div>
       <div id="stats" class="stat-grid"></div>
       <p id="moneyNote" class="money-note"></p>
 
@@ -128,6 +137,7 @@
         <p class="cal-help">Weekender og helligdage tælles ikke som feriedage. Fridage i praksis (fx 24. og 31. dec) er stiplede og kan slås til/fra under indstillinger. Træk med musen for at male flere dage. Farven på hver måned viser hvilket ferieår den <em>optjenes</em> i.</p>
         <div id="calLegend" class="cal-legend"></div>
       </div>
+      <nav id="calNav" class="cal-nav" aria-label="Spring til år"></nav>
       <div id="calendar" class="calendar"></div>
     </section>
   </main>
